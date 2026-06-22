@@ -1,0 +1,8 @@
+timestamp,mode,ollama_model,total_samples,best_accuracy_method,best_accuracy,best_f1_method,best_macro_f1
+2026-06-18T01:54:38.220434+00:00,mock,qwen3:0.6b,23,sensor_only,0.8696,sensor_only,0.8652
+2026-06-18T01:55:35.577468+00:00,mock,qwen3:0.6b,23,sensor_only,0.8696,sensor_only,0.8652
+2026-06-18T01:57:48.784717+00:00,mock,qwen3:0.6b,23,sensor_only,0.8696,sensor_only,0.8652
+2026-06-18T02:30:18.182941+00:00,mock,qwen3:0.6b,23,sensor_only,0.8696,sensor_only,0.8652
+2026-06-18T02:31:27.145799+00:00,mock,qwen3:0.6b,23,sensor_only,0.8696,sensor_only,0.8652
+2026-06-18T02:31:40.625140+00:00,api,qwen3:0.6b,23,sensor_only,0.8696,sensor_only,0.8652
+2026-06-18T02:36:43.905115+00:00,local,sensor_ai_llm_local,qwen3:0.6b,llama-3.1-8b-instant,23,sensor_only,0.8696,sensor_only,0.8652

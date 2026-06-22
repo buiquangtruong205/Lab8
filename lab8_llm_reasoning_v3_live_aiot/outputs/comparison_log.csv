@@ -1,0 +1,5 @@
+timestamp,scenario_id,mode,sensor_risk,ai_risk,llm_risk
+2026-06-16T15:56:31.552352+00:00,lab_overcrowded_high_co2,mock,HIGH,HIGH,HIGH2026-06-18T03:53:41.869302+00:00,lab_overcrowded_high_co2,mock,mock,mock-rule-reasoner,HIGH,HIGH,HIGH
+2026-06-18T03:53:41.923195+00:00,fire_alarm_conflict,mock,mock,mock-rule-reasoner,LOW,LOW,MEDIUM
+2026-06-18T04:03:59.590225+00:00,lab_overcrowded_high_co2,mock,mock,mock-rule-reasoner,HIGH,HIGH,HIGH
+2026-06-18T04:03:59.686133+00:00,fire_alarm_conflict,mock,mock,mock-rule-reasoner,LOW,LOW,MEDIUM

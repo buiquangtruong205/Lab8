@@ -1,0 +1,32 @@
+LOCAL_PIPELINE_TEST_PASS
+
+TÓM TẮT
+- Tổng số kiểm tra: 12
+- Số kiểm tra đạt: 12
+- Số kiểm tra lỗi: 0
+- Số kịch bản: 5
+- Context có bằng chứng từ các lab trước: Có
+- Mức rủi ro phương pháp chỉ cảm biến: HIGH
+- Mức rủi ro phương pháp cảm biến + AI models: HIGH
+- Mức rủi ro phương pháp cảm biến + AI models + LLM: HIGH
+- Phương pháp 4: sensor_ai_llm_api
+- Mức rủi ro phương pháp 4: HIGH
+- Provider phương pháp 4: api-failed-fallback-mock
+- LLM provider được dùng: mock
+- Kịch bản cháy mâu thuẫn có yêu cầu người kiểm tra: Có
+- Provider của vision reasoning: mock
+- Mức rủi ro của vision reasoning: MEDIUM
+
+CHI TIẾT KIỂM TRA
+('health', True, 200, '{"status":"ok","lab":"Lab 8 v3","time":"2026-06-18T04:03:59.553061+00:00"}')
+('scenarios', True, 200, '[{"scenario_id":"lab_overcrowded_high_co2","title":"Smart classroom: CO2 tăng nhanh + phòng đông người","why":"Cùng một ')
+('reset', True, 200, '{"scenario_id":"lab_overcrowded_high_co2","scenario_title":"Smart classroom: CO2 tăng nhanh + phòng đông người","step_in')
+('state', True, 200, '{"scenario_id":"lab_overcrowded_high_co2","scenario_title":"Smart classroom: CO2 tăng nhanh + phòng đông người","step_in')
+('step', True, 200, '{"scenario_id":"lab_overcrowded_high_co2","scenario_title":"Smart classroom: CO2 tăng nhanh + phòng đông người","step_in')
+('update_sensor', True, 200, '{"scenario_id":"lab_overcrowded_high_co2","scenario_title":"Smart classroom: CO2 tăng nhanh + phòng đông người","step_in')
+('context', True, 200, '{"context_id":"410def00-6637-4001-8d72-54843ea616f7","timestamp":"2026-06-18T04:03:59.586181+00:00","scenario_id":"lab_o')
+('compare_three_levels', True, 200, '{"scenario_id":"lab_overcrowded_high_co2","telemetry":{"co2_ppm":1850.0,"temperature_c":28.4,"humidity_percent":64,"pers')
+('compare_four_levels', True, 200, '{"scenario_id":"lab_overcrowded_high_co2","telemetry":{"co2_ppm":1850.0,"temperature_c":28.4,"humidity_percent":64,"pers')
+('fire_conflict', True, 200, '{"scenario_id":"fire_alarm_conflict","telemetry":{"temperature_c":29.0,"smoke_level":0,"gas_level":0,"flame_vision_confi')
+('baseline_ai', True, 200, '{"layer":"sensor_plus_ai_models","risk_level":"LOW","summary":"Kết hợp cảm biến với anomaly/forecasting/motion/vision mo')
+('vision_reason_mock', True, 200, '{"requested_mode":"mock","provider":"mock","provider_error":"","runtime":{"requested_mode":"mock","provider":"mock","tem')

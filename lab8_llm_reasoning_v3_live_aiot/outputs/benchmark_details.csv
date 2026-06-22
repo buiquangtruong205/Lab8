@@ -1,0 +1,4 @@
+timestamp,mode,scenario_id,step,expected,sensor_only,sensor_plus_ai_models,sensor_ai_llm,llm_provider,llm_latency_ms
+2026-06-18T01:54:38.220434+00:00,mock,lab_overcrowded_high_co2,0,LOW,LOW,HIGH,HIGH,mock,0.0
+2026-06-18T01:54:38.220434+00:00,mock,lab_overcrowded_high_co2,1,MEDIUM,LOW,HIGH,HIGH,mock,0.0
+2026-06-18T01:54:38.221435+00:00,mock,lab_overcrowded_high_co2,2,MEDIUM,MEDIUM,HIGH,HIGH,mock,0.0

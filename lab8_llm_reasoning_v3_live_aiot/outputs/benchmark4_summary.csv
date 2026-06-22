@@ -1,0 +1,5 @@
+timestamp,mode,fourth_method,ollama_model,api_model,total_samples,best_accuracy_method,best_accuracy,best_f1_method,best_macro_f1
+2026-06-18T02:37:02.037021+00:00,api,sensor_ai_llm_api,qwen3:0.6b,llama-3.1-8b-instant,23,sensor_only,0.8696,sensor_only,0.8652
+2026-06-18T02:38:18.772312+00:00,api,sensor_ai_llm_api,qwen3:0.6b,llama-3.1-8b-instant,23,sensor_only,0.8696,sensor_only,0.8652
+2026-06-18T04:18:07.209748+00:00,api,sensor_ai_llm_api,qwen3:0.6b,llama-3.1-8b-instant,23,sensor_only,0.8696,sensor_only,0.8652
+2026-06-18T04:18:49.827198+00:00,api,sensor_ai_llm_api,qwen3:0.6b,llama-3.1-8b-instant,23,sensor_only,0.8696,sensor_only,0.8652

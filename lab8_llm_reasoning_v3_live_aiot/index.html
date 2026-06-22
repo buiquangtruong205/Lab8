@@ -1,0 +1,615 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AIoT Lab 8 - Decision Console</title>
+  <style>
+    :root {
+      --bg: #f3f6fa;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --ink: #111827;
+      --muted: #667085;
+      --line: #d6dee9;
+      --nav: #172033;
+      --nav-2: #202b3f;
+      --blue: #2563eb;
+      --cyan: #0e7490;
+      --green: #16a34a;
+      --amber: #d97706;
+      --red: #dc2626;
+      --shadow: 0 16px 42px rgba(17, 24, 39, .10);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+      font-size: 16px;
+      background: var(--bg);
+      color: var(--ink);
+    }
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 340px minmax(0, 1fr);
+    }
+    aside {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow: auto;
+      background: var(--nav);
+      color: #e5edf7;
+      border-right: 1px solid rgba(255,255,255,.08);
+    }
+    .brand {
+      padding: 22px 22px 18px;
+      border-bottom: 1px solid rgba(255,255,255,.10);
+    }
+    .brand .eyebrow {
+      display: inline-flex;
+      padding: 5px 9px;
+      border-radius: 999px;
+      background: rgba(14,116,144,.22);
+      color: #a5f3fc;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .brand h1 {
+      margin: 12px 0 6px;
+      font-size: 24px;
+      line-height: 1.1;
+      letter-spacing: 0;
+    }
+    .brand p {
+      margin: 0;
+      color: #aebbd0;
+      font-size: 15px;
+      line-height: 1.45;
+    }
+    .side-section {
+      padding: 18px 22px;
+      border-bottom: 1px solid rgba(255,255,255,.10);
+    }
+    .side-section h2 {
+      margin: 0 0 12px;
+      color: #fff;
+      font-size: 14px;
+      letter-spacing: .02em;
+      text-transform: uppercase;
+    }
+    .side-section label {
+      display: block;
+      margin: 12px 0 6px;
+      color: #cbd5e1;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    select, input[type=range] {
+      width: 100%;
+      border: 1px solid #c8d2df;
+      border-radius: 10px;
+      padding: 12px 12px;
+      font-size: 15px;
+      color: #111827;
+      background: #fff;
+      outline: none;
+    }
+    select:focus, input:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(37,99,235,.16);
+    }
+    button {
+      border: 0;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin: 5px 5px 0 0;
+      cursor: pointer;
+      color: #fff;
+      background: var(--blue);
+      font-weight: 800;
+      font-size: 14px;
+    }
+    button.secondary { background: #64748b; }
+    button.green { background: var(--green); }
+    button.orange { background: var(--amber); }
+    button.red { background: var(--red); }
+    button:hover { filter: brightness(.96); }
+    button:disabled {
+      cursor: wait;
+      opacity: .68;
+      filter: grayscale(.18);
+    }
+    .hint {
+      color: #aebbd0;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+    .run-status {
+      min-height: 22px;
+      margin: 9px 0 0;
+      color: #aebbd0;
+      font-size: 14px;
+      line-height: 1.35;
+    }
+    .run-status.ok { color: #86efac; }
+    .run-status.error { color: #fecaca; }
+    .method-preview { margin-bottom: 12px; }
+    .sensor-row {
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(255,255,255,.09);
+    }
+    .sensor-row:last-child { border-bottom: 0; }
+    .sensor-row label {
+      margin-top: 0;
+      color: #e5edf7;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+    .sensor-row .hint { display: block; margin-top: 6px; }
+    main {
+      min-width: 0;
+      padding: 22px;
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+    .page-title h2 {
+      margin: 0;
+      color: #101828;
+      font-size: 30px;
+      letter-spacing: 0;
+    }
+    .page-title p {
+      margin: 7px 0 0;
+      color: var(--muted);
+      font-size: 16px;
+    }
+    .status-pills {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 32px;
+      padding: 7px 10px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #fff;
+      color: #344054;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .pulse {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #22c55e;
+      box-shadow: 0 0 0 4px rgba(34,197,94,.16);
+    }
+    .overview {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(320px, .75fr);
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      min-width: 0;
+    }
+    .card-head {
+      padding: 16px 18px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .card h3 {
+      margin: 0;
+      color: #172033;
+      font-size: 15px;
+      letter-spacing: 0;
+    }
+    .telemetry-box {
+      margin: 14px 18px 18px;
+      min-height: 104px;
+      border: 1px solid #bfdbfe;
+      border-radius: 14px;
+      padding: 14px;
+      background: #eff6ff;
+      color: #1e3a8a;
+      line-height: 1.5;
+      font-size: 15px;
+    }
+    .timeline {
+      margin: 14px 18px 18px;
+      height: 126px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background:
+        linear-gradient(#ffffff, #f8fafc);
+      display: flex;
+      align-items: end;
+      gap: 4px;
+      padding: 10px;
+      overflow: hidden;
+    }
+    .bar {
+      width: 12px;
+      min-height: 3px;
+      border-radius: 5px 5px 0 0;
+      background: linear-gradient(180deg, #22d3ee, var(--blue));
+    }
+    .compare-card { overflow: hidden; }
+    .compare-intro {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px 18px 0;
+    }
+    .compare-intro h3 {
+      margin: 0;
+      font-size: 24px;
+    }
+    .compare-intro p {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 15px;
+    }
+    .method-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(230px, 1fr));
+      gap: 14px;
+      padding: 18px;
+    }
+    .result {
+      position: relative;
+      min-height: 392px;
+      padding: 15px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--surface-2);
+      overflow: hidden;
+    }
+    .result::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      background: #94a3b8;
+    }
+    .result:nth-child(1)::before { background: var(--cyan); }
+    .result:nth-child(2)::before { background: var(--blue); }
+    .result:nth-child(3)::before { background: var(--amber); }
+    .result:nth-child(4)::before { background: var(--green); }
+    .result h4 {
+      margin: 0 0 12px;
+      color: #111827;
+      font-size: 17px;
+      line-height: 1.25;
+    }
+    .result p {
+      line-height: 1.45;
+      font-size: 16px;
+    }
+    .small {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.4;
+    }
+    .risk {
+      display: inline-flex;
+      align-items: center;
+      min-height: 24px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-weight: 900;
+      font-size: 14px;
+      background: #e2e8f0;
+      margin-bottom: 8px;
+    }
+    .LOW { background:#dcfce7; color:#166534; }
+    .MEDIUM { background:#fef3c7; color:#92400e; }
+    .HIGH { background:#ffedd5; color:#9a3412; }
+    .CRITICAL { background:#fee2e2; color:#991b1b; }
+    .data-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 16px;
+      margin-top: 18px;
+    }
+    .data-card { padding: 16px; }
+    .data-card h3 { margin-bottom: 12px; }
+    pre {
+      margin: 0;
+      max-height: 360px;
+      overflow: auto;
+      border: 1px solid #1f2a44;
+      border-radius: 14px;
+      padding: 14px;
+      color: #c7d2fe;
+      background: #101828;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+    @media (max-width: 1380px) {
+      .method-grid { grid-template-columns: repeat(2, minmax(240px, 1fr)); }
+      .overview, .data-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 900px) {
+      .app { grid-template-columns: 1fr; }
+      aside { position: static; height: auto; }
+      main { padding: 16px; }
+      .topbar { display: grid; }
+      .status-pills { justify-content: flex-start; }
+      .method-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="brand">
+      <span class="eyebrow">Lab 8 v3</span>
+      <h1>AIoT Decision Console</h1>
+      <p>So sánh trực tiếp bốn tầng quyết định trên cùng dữ liệu cảm biến.</p>
+    </div>
+
+    <div class="side-section">
+      <h2>Kịch bản</h2>
+      <select id="scenario"></select>
+      <p id="scenarioWhy" class="hint"></p>
+      <button onclick="resetScenario()">Reset</button>
+      <button class="green" onclick="startTimeline()">Start</button>
+      <button class="red" onclick="stopTimeline()">Stop</button>
+      <button class="orange" onclick="stepTimeline()">Next</button>
+    </div>
+
+    <div class="side-section">
+      <h2>Cảm biến</h2>
+      <p class="hint">Điều chỉnh telemetry rồi áp dụng để cập nhật toàn bộ kết quả.</p>
+      <div id="sensorControls"></div>
+      <button class="green" onclick="applySensors()">Apply sensors</button>
+    </div>
+
+    <div class="side-section">
+      <h2>4 phương pháp</h2>
+      <div id="serverWarning" class="run-status error" style="display:none">Bạn đang mở file HTML trực tiếp. Hãy chạy uvicorn và mở http://127.0.0.1:8000/ để nút Run comparison hoạt động.</div>
+      <label for="methodList">4 phương pháp đang so sánh</label>
+      <select id="methodList" class="method-preview">
+        <option>1. Sensor only</option>
+        <option>2. Sensor + AI models</option>
+        <option>3. Sensor + AI models + LLM mock</option>
+        <option>4. Sensor + AI models + LLM API/local</option>
+      </select>
+      <label for="llmMode">Chọn API/local cho phương pháp số 4</label>
+      <select id="llmMode">
+        <option value="api">api - Groq cloud API</option>
+        <option value="local">local - Ollama</option>
+      </select>
+      <p class="hint">Ba phương pháp đầu luôn chạy cố định. Ô này chỉ quyết định phương pháp 4 dùng Groq API hay Ollama local.</p>
+      <button id="compareBtn" class="green" onclick="compare()">Run comparison</button>
+      <button class="secondary" onclick="refreshState()">Refresh</button>
+      <div id="compareStatus" class="run-status">Sẵn sàng chạy so sánh.</div>
+    </div>
+  </aside>
+
+  <main>
+    <div class="topbar">
+      <div class="page-title">
+        <h2>Context-aware AIoT Reasoning</h2>
+        <p>Giám sát sensor, tổng hợp evidence từ AI models và kiểm tra quyết định qua safety gate.</p>
+      </div>
+      <div class="status-pills">
+        <span class="pill"><span class="pulse"></span>FastAPI online</span>
+        <span class="pill">Safety gate</span>
+        <span class="pill">4-method benchmark</span>
+        <span class="pill" id="lastTiming">Chưa có thời gian chạy</span>
+      </div>
+    </div>
+
+    <section class="overview">
+      <div class="card">
+        <div class="card-head"><h3>Live telemetry</h3></div>
+        <div id="currentState" class="telemetry-box">Đang tải...</div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>Timeline</h3></div>
+        <div id="timeline" class="timeline"></div>
+      </div>
+    </section>
+
+    <section class="card compare-card">
+      <div class="compare-intro">
+        <div>
+          <h3>Kết quả so sánh</h3>
+          <p>Mỗi phương pháp dùng cùng telemetry hiện tại nhưng khác cách suy luận.</p>
+        </div>
+      </div>
+      <div class="method-grid">
+        <div class="result"><h4>1. Chỉ cảm biến</h4><div id="sensorOnly"></div></div>
+        <div class="result"><h4>2. Cảm biến + AI models</h4><div id="sensorAI"></div></div>
+        <div class="result"><h4>3. LLM mock</h4><div id="sensorAILLMMock"></div></div>
+        <div class="result"><h4>4. LLM API/local</h4><div id="sensorAILLMSelected"></div></div>
+      </div>
+    </section>
+
+    <section class="data-grid">
+      <div class="card data-card">
+        <h3>Evidence từ các lab trước</h3>
+        <div id="evidence"></div>
+        <p class="small"><b>Câu chốt:</b> Lab 3/4/6/7 tạo bằng chứng. Lab 8 dùng LLM để reasoning trên bằng chứng đó; LLM không thay thế các model trước.</p>
+      </div>
+      <div class="card data-card">
+        <h3>Context / raw JSON</h3>
+        <pre id="rawJson">{}</pre>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+let scenarios = [];
+let state = null;
+
+async function api(path, opts={}) {
+  if (location.protocol === 'file:') {
+    throw new Error('Bạn đang mở index.html trực tiếp. Hãy chạy: uvicorn app:app --reload --host 127.0.0.1 --port 8000 rồi mở http://127.0.0.1:8000/');
+  }
+  const r = await fetch(path, opts);
+  if(!r.ok) throw new Error(await r.text());
+  return await r.json();
+}
+function riskBadge(r) { return `<span class="risk ${r}">${r}</span>`; }
+function pretty(obj) { return JSON.stringify(obj, null, 2); }
+
+async function init() {
+  if (location.protocol === 'file:') {
+    document.getElementById('serverWarning').style.display = 'block';
+  }
+  scenarios = await api('/scenarios');
+  const sel = document.getElementById('scenario');
+  sel.innerHTML = scenarios.map(s => `<option value="${s.scenario_id}">${s.title}</option>`).join('');
+  sel.onchange = resetScenario;
+  await resetScenario();
+  const es = new EventSource('/stream/events');
+  es.onmessage = (ev) => { const data = JSON.parse(ev.data); state = data.state; renderState(); };
+}
+async function resetScenario() {
+  const sid = document.getElementById('scenario').value;
+  state = await api(`/live/reset?scenario_id=${sid}`, {method:'POST'});
+  const s = scenarios.find(x=>x.scenario_id===sid);
+  document.getElementById('scenarioWhy').textContent = s ? s.why : '';
+  renderState();
+  await compare();
+}
+async function startTimeline() {
+  const sid = document.getElementById('scenario').value;
+  state = await api(`/live/start?scenario_id=${sid}&interval_sec=2`, {method:'POST'});
+  renderState();
+}
+async function stopTimeline() { state = await api('/live/stop', {method:'POST'}); renderState(); }
+async function stepTimeline() { state = await api('/live/step', {method:'POST'}); renderState(); await compare(); }
+async function refreshState() { state = await api('/live/state'); renderState(); }
+function renderState() {
+  if(!state) return;
+  document.getElementById('currentState').innerHTML = `<b>${state.scenario_title}</b><br>step=${state.step_index}, running=${state.running}, updated=${state.last_updated}<br><b>Sensors:</b> ${Object.entries(state.sensors).map(([k,v])=>`${k}=${v}`).join(', ')}`;
+  renderControls();
+  renderTimeline();
+}
+function renderControls() {
+  const box = document.getElementById('sensorControls');
+  const schema = state.editable_sensors || {};
+  const sensors = state.sensors || {};
+  let html = '';
+  for (const [key, spec] of Object.entries(schema)) {
+    const val = sensors[key];
+    html += `<div class="sensor-row"><label>${key} ${spec.unit ? '('+spec.unit+')' : ''}</label>`;
+    if (spec.type === 'number') {
+      html += `<input id="input_${key}" type="range" min="${spec.min}" max="${spec.max}" step="${spec.step}" value="${val}" oninput="document.getElementById('val_${key}').textContent=this.value">`;
+      html += `<span class="hint">value: <b id="val_${key}">${val}</b></span>`;
+    } else {
+      html += `<select id="input_${key}">${spec.options.map(o=>`<option value="${o}" ${String(o)===String(val)?'selected':''}>${o}</option>`).join('')}</select>`;
+    }
+    html += `</div>`;
+  }
+  box.innerHTML = html;
+}
+async function applySensors() {
+  const schema = state.editable_sensors || {};
+  const updates = {};
+  for (const [key] of Object.entries(schema)) {
+    updates[key] = document.getElementById('input_'+key).value;
+  }
+  state = await api('/live/update-sensor', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({updates})});
+  renderState();
+  await compare();
+}
+function renderTimeline() {
+  const hist = state.history || [];
+  const key = hist.some(x=>x.co2_ppm !== undefined) ? 'co2_ppm' : hist.some(x=>x.temperature_c !== undefined) ? 'temperature_c' : null;
+  if (!key) {
+    document.getElementById('timeline').innerHTML = '<span class="small">Chưa có dữ liệu timeline.</span>';
+    return;
+  }
+  const values = hist.map(x=>Number(x[key]||0));
+  const max = Math.max(...values, 1);
+  document.getElementById('timeline').innerHTML = values.map(v=>`<div class="bar" title="${key}: ${v}" style="height:${Math.max(3, v/max*104)}px"></div>`).join('');
+}
+async function compare() {
+  const btn = document.getElementById('compareBtn');
+  const status = document.getElementById('compareStatus');
+  const timing = document.getElementById('lastTiming');
+  const startedAt = performance.now();
+  const startedClock = new Date();
+  try {
+    btn.disabled = true;
+    status.className = 'run-status';
+    status.textContent = `Đang chạy so sánh 4 phương pháp... bắt đầu ${startedClock.toLocaleTimeString()}`;
+    if(!state) await refreshState();
+    const sid = state.scenario_id;
+    const mode = document.getElementById('llmMode').value;
+    const data = await api(`/compare-four-levels/${encodeURIComponent(sid)}?mode=${encodeURIComponent(mode)}`);
+    const clientMs = Math.round(performance.now() - startedAt);
+    renderCompare(data);
+    status.className = 'run-status ok';
+    status.textContent = `Đã cập nhật lúc ${new Date().toLocaleTimeString()}. Tổng thời gian: ${clientMs} ms. Phương pháp 4: ${data.sensor_ai_llm_selected.provider}`;
+    timing.textContent = `Lần chạy cuối: ${clientMs} ms`;
+  } catch (err) {
+    const clientMs = Math.round(performance.now() - startedAt);
+    status.className = 'run-status error';
+    status.textContent = `Không chạy được sau ${clientMs} ms: ` + (err && err.message ? err.message : err);
+    timing.textContent = `Lỗi sau: ${clientMs} ms`;
+  } finally {
+    btn.disabled = false;
+  }
+}
+function renderLLMResult(targetId, llmBox) {
+  const llm = llmBox.final_decision;
+  const llmMeta = llmBox.runtime || {};
+  const raw = llmBox.raw_llm_output || {};
+  const apiKeyText = llmMeta.api_key_configured === undefined ? '' : `<br><b>API key:</b> ${llmMeta.api_key_configured ? 'configured' : 'missing'}`;
+  document.getElementById(targetId).innerHTML = `
+    ${riskBadge(llm.risk_level)}
+    <p class="small"><b>Mode:</b> ${llmBox.requested_mode} | <b>Provider:</b> ${llmBox.provider}<br>
+    <b>Model:</b> ${llmMeta.model || 'n/a'} | <b>Latency:</b> ${llmBox.latency_ms} ms<br>
+    <b>Validated:</b> ${llmBox.validated} (${llmBox.validation_message})${apiKeyText}</p>
+    <p>${llm.situation_summary}</p>
+    <p><b>Action:</b> ${llm.recommended_action}</p>
+    <p><b>Human review:</b> ${llm.need_human_review}</p>
+    <p><b>Control allowed:</b> ${llm.control_allowed}</p>
+    <p class="small"><b>Blocked:</b> ${llm.blocked_reason}</p>
+    <p class="small"><b>Raw LLM output:</b></p>
+    <pre>${pretty(raw)}</pre>`;
+}
+function renderCompare(data) {
+  const serverTime = data.server_processing_ms !== undefined ? `<p class="small"><b>Thời gian server:</b> ${data.server_processing_ms} ms<br><b>Hoàn tất:</b> ${data.completed_at}</p>` : '';
+  document.getElementById('sensorOnly').innerHTML = `${riskBadge(data.sensor_only.risk_level)}${serverTime}<p>${data.sensor_only.summary}</p><p><b>Action:</b> ${data.sensor_only.recommended_action}</p><p class="small">${data.sensor_only.reason}</p><p class="small"><b>Hạn chế:</b> ${data.sensor_only.limitations.join('; ')}</p>`;
+  document.getElementById('sensorAI').innerHTML = `${riskBadge(data.sensor_plus_ai_models.risk_level)}<p>${data.sensor_plus_ai_models.summary}</p><p><b>Action:</b> ${data.sensor_plus_ai_models.recommended_action}</p><p class="small">${data.sensor_plus_ai_models.reason}</p><p class="small"><b>Hạn chế:</b> ${data.sensor_plus_ai_models.limitations.join('; ')}</p>`;
+  renderLLMResult('sensorAILLMMock', data.sensor_ai_llm_mock);
+  renderLLMResult('sensorAILLMSelected', data.sensor_ai_llm_selected);
+  document.getElementById('evidence').innerHTML = `<pre>${pretty(data.sensor_plus_ai_models.ai_model_outputs)}</pre>`;
+  document.getElementById('rawJson').textContent = pretty(data);
+}
+init().catch(err => { document.body.innerHTML = '<pre>'+err.stack+'</pre>'; });
+</script>
+</body>
+</html>
